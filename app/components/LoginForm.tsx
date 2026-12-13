@@ -3,6 +3,7 @@
 import Form from 'next/form';
 import { InputField } from './InputField';
 import IntroStatement from '@/app/components/IntroStatement';
+import InstructionsLabel from '@/app/components/InstructionsLabel';
 import { logIn } from '@/app/components/TursoAuth';
 
 export default function LogIn() {
@@ -14,7 +15,6 @@ export default function LogIn() {
 			<h3 className="py-6 text-center text-2xl font-bold tracking-tight text-gray-700">
 				The grocery list app that remembers what you bought.
 			</h3>
-			<p className="mx-4 mt-8 mb-4 text-center text-lg">Please log in with your username</p>
 			<div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col px-2">
 				<div className="flex flex-wrap justify-center rounded-3xl">
 					<Form action={logIn} className="flex w-full max-w-xs flex-col gap-2 p-4">
@@ -36,6 +36,7 @@ export default function LogIn() {
 					</Form>
 				</div>
 			</div>
+			<InstructionsLabel />
 			<div className="pt-10">
 				<IntroStatement sponsor={'mspaitsdev@gmail.com'}></IntroStatement>
 			</div>
