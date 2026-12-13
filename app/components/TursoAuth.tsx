@@ -105,6 +105,31 @@ export async function setActiveStateDB(groceryObjects: groceryObject[]) {
 }
 
 // Non-database general use functions.  Bad practice, probably.
+
+// Setting cookie via server action
+export async function logIn(formData: FormData) {
+	const userName = formData.get('userName');
+	if (typeof userName !== 'string' || !userName.trim()) return;
+
+	const cookieStore = await cookies();
+	cookieStore.set('userName', userName.trim(), {
+		maxAge: 60 * 60 * 24 * 400,
+		httpOnly: true,
+		secure: true,
+		sameSite: 'lax',
+		path: '/',
+	});
+	redirect('/main-list');
+}
+
+// Logout server action
+export async function logOut() {
+	const cookieStore = await cookies();
+	cookieStore.delete('userName');
+	redirect('/');
+}
+
+// Checking for username cookie and redirecting to login if not present
 export async function getUser() {
 	const cookieStore = await cookies();
 	const userName: string | undefined = cookieStore.get('userName')?.value;

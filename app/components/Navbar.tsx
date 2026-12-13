@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { type LucideIcon, Menu, LogOut, ScrollText, Groceries } from 'lucide-react';
+import { logOut } from '@/app/components/TursoAuth';
 
 export default function Navbar({
 	pageTitle,
@@ -20,11 +21,6 @@ export default function Navbar({
 
 	const buttonFormat =
 		'flex flex-row items-center gap-1 rounded-lg font-bold bg-amber-600 text-white px-3 py-2 transition transition-all duration-150 ease-in-out hover:bg-amber-700 hover:shadow-md hover:shadow-black/25 active:bg-amber-700 active:scale-95 cursor-pointer';
-
-	function logOut() {
-		document.cookie = 'userName=; Path=/; Max-Age=0;';
-		window.location.replace('/');
-	}
 
 	return (
 		<div className={`relative z-50 ${bgColor}`}>
@@ -45,10 +41,12 @@ export default function Navbar({
 						<Groceries size={18} />
 						History
 					</Link>
-					<button onClick={logOut} className={buttonFormat}>
-						<LogOut size={18} />
-						Log Out
-					</button>
+					<form action={logOut}>
+						<button type="submit" className={buttonFormat}>
+							<LogOut size={18} />
+							Log Out
+						</button>
+					</form>
 				</ul>
 
 				<Menu
@@ -80,17 +78,16 @@ export default function Navbar({
 						History
 					</Link>
 
-					<button
-						type="submit"
-						onClick={() => {
-							setLogoutButtonActive(true);
-							logOut();
-						}}
-						className={`flex w-full list-none flex-row items-center justify-center gap-1 p-4 text-center transition hover:bg-amber-600 ${logoutButtonActive ? 'bg-amber-600' : ''}`}
-					>
-						<LogOut size={18} />
-						Log Out
-					</button>
+					<form action={logOut} className="w-full">
+						<button
+							type="submit"
+							onClick={() => setLogoutButtonActive(true)}
+							className={`flex w-full list-none flex-row items-center justify-center gap-1 p-4 text-center transition hover:bg-amber-600 ${logoutButtonActive ? 'bg-amber-600' : ''}`}
+						>
+							<LogOut size={18} />
+							Log Out
+						</button>
+					</form>
 				</div>
 			</header>
 		</div>
