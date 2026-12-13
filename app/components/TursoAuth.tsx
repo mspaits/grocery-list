@@ -20,11 +20,19 @@ const conn = connect({
 });
 
 // Functions for grocerylist table
+// conn.all / conn.get / conn.run each make ONE round trip to Turso.
+// conn.prepare() would add a second one (a "describe" request) before every query.
+
+// Builds "?, ?, ?" with one placeholder per id, for use in "WHERE id IN (...)".
+function placeholders(ids: number[]) {
+	return ids.map(() => '?').join(', ');
+}
+
 export async function fullList(userName: string, activeStatus: number) {
-	const selectAll = await conn.prepare(
-		'SELECT * FROM grocerylist WHERE (username, active) = (?, ?)',
-	);
-	const selectRows = await selectAll.all([userName, activeStatus]);
+	const selectRows = await conn.all('SELECT * FROM grocerylist WHERE (username, active) = (?, ?)', [
+		userName,
+		activeStatus,
+	]);
 
 	const boolCorrectedRows = selectRows.map((row) => {
 		return {
@@ -64,10 +72,10 @@ export async function fullList(userName: string, activeStatus: number) {
 export async function addToDB(groceryObject: userAddedGrocObj) {
 	const { name, quantity, section, store, isChecked, userName, active } = groceryObject;
 
-	const addObject = await conn.prepare(
+	const row = await conn.get(
 		'INSERT INTO grocerylist (name, quantity, section, store, ischecked, username, active) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING ID AS id',
+		[name, quantity, section, store, isChecked, userName, active],
 	);
-	const row = await addObject.get([name, quantity, section, store, isChecked, userName, active]);
 
 	console.log(row);
 
@@ -78,30 +86,31 @@ export async function addToDB(groceryObject: userAddedGrocObj) {
 	return { ...groceryObject, id: Number(row.id) };
 }
 
+// Deletes every item in the list with one query.
 export async function deleteFromDB(groceryObjects: groceryObject[]) {
-	for (const grocery of groceryObjects) {
-		const deleteObject = await conn.prepare('DELETE FROM grocerylist WHERE id = (?)');
-		await deleteObject.run([grocery.id]);
-	}
+	const ids = groceryObjects.map((grocery) => grocery.id);
+	// "WHERE id IN ()" with nothing inside is a SQL error, so skip empty lists.
+	if (ids.length === 0) return;
+
+	await conn.run(`DELETE FROM grocerylist WHERE id IN (${placeholders(ids)})`, ids);
 }
 
 export async function checkDB(checkedItem: number, checkState: boolean) {
-	if (checkState === true) {
-		const checkObject = await conn.prepare('UPDATE grocerylist SET isChecked = 1 WHERE id = (?)');
-		await checkObject.run([checkedItem]);
-	} else if (checkState === false) {
-		const checkObject = await conn.prepare('UPDATE grocerylist SET isChecked = 0 WHERE id = (?)');
-		await checkObject.run([checkedItem]);
-	}
+	await conn.run('UPDATE grocerylist SET isChecked = ? WHERE id = ?', [
+		checkState ? 1 : 0,
+		checkedItem,
+	]);
 }
 
-export async function setActiveStateDB(groceryObjects: groceryObject[]) {
-	for (const grocery of groceryObjects) {
-		if (grocery.active === 1 || grocery.active === 0) {
-			const statement = await conn.prepare('UPDATE grocerylist SET active = ? WHERE id = ?');
-			await statement.run([grocery.active, grocery.id]);
-		}
-	}
+// Moves items between the shopping list (active = 1) and history (active = 0)
+// and unchecks them, all in one query.
+export async function setActiveStateDB(ids: number[], active: 0 | 1) {
+	if (ids.length === 0) return;
+
+	await conn.run(
+		`UPDATE grocerylist SET active = ?, isChecked = 0 WHERE id IN (${placeholders(ids)})`,
+		[active, ...ids],
+	);
 }
 
 // Non-database general use functions.  Bad practice, probably.

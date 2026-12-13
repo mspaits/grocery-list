@@ -92,23 +92,11 @@ export default function Home({
 
 		const moveList = list.filter((grocery) => grocery.isChecked);
 
-		// Inactivating tasks and unchecking to give to DB update functions.
-		const updatedMoveList = moveList.map((item) => {
-			if (item.isChecked) {
-				return {
-					...item,
-					isChecked: false,
-					active: 0,
-				};
-			}
-			return item;
-		});
-
-		for (const item of updatedMoveList) {
-			await checkDB(item.id, item.isChecked);
-		}
-
-		await setActiveStateDB(updatedMoveList);
+		// Moves checked items to history (active = 0) and unchecks them, in one DB query.
+		await setActiveStateDB(
+			moveList.map((grocery) => grocery.id),
+			0,
+		);
 	}
 
 	return (

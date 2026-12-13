@@ -39,23 +39,11 @@ export default function History({ initialList }: { initialList: groceryObject[] 
 
 		const moveList = historyList.filter((grocery) => grocery.isChecked);
 
-		// Inactivating tasks and unchecking to give to DB update functions.
-		const updatedMoveList = moveList.map((item) => {
-			if (item.isChecked) {
-				return {
-					...item,
-					isChecked: false,
-					active: 1,
-				};
-			}
-			return item;
-		});
-
-		for (const item of updatedMoveList) {
-			await checkDB(item.id, item.isChecked);
-		}
-
-		await setActiveStateDB(updatedMoveList);
+		// Moves checked items back to the shopping list (active = 1) and unchecks them, in one DB query.
+		await setActiveStateDB(
+			moveList.map((grocery) => grocery.id),
+			1,
+		);
 		router.push('/main-list');
 	}
 
