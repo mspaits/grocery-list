@@ -116,27 +116,6 @@ export default function AddToList({
 			action={handleSubmit}
 			className="mb-3 flex w-full max-w-3xl min-w-0 flex-col self-center px-4"
 		>
-			<div className="mb-3 flex items-center px-2 py-4">
-				<div className="flex w-full flex-row justify-between gap-5">
-					<button
-						type="submit"
-						className="flex w-full flex-row items-center justify-center gap-1 rounded-md bg-amber-600 px-3 py-2 text-sm font-medium text-white shadow-lg transition-all duration-150 ease-in-out hover:bg-amber-700 hover:shadow-md hover:shadow-black/25 active:scale-95 active:bg-amber-700"
-					>
-						<Plus size={18}></Plus>
-						Add Item
-					</button>
-
-					<button
-						formAction={moveChecks}
-						type="submit"
-						className="flex w-full flex-row items-center justify-center gap-1 rounded-md bg-amber-600 px-3 py-2 text-sm font-medium text-white shadow-lg transition-all duration-150 ease-in-out hover:bg-amber-700 hover:shadow-md hover:shadow-black/25 active:scale-95 active:bg-amber-700"
-					>
-						<ArrowRight size={18}></ArrowRight>
-						Finish Shopping
-					</button>
-				</div>
-			</div>
-
 			<div className="flex flex-col rounded-xl border border-zinc-300 bg-lime-500 p-3 shadow-lg">
 				<div className="flex flex-col">
 					<div id="warner" className="mx-auto flex w-full max-w-2xl flex-wrap px-2 text-red-500">
@@ -177,6 +156,27 @@ export default function AddToList({
 							options={sectionList}
 						></AutocompleteBasic>
 					</div>
+				</div>
+			</div>
+
+			<div className="sticky bottom-0 mt-3 flex items-center rounded-xl border border-zinc-300 bg-lime-500 px-2 py-5">
+				<div className="flex w-full flex-row justify-between gap-5">
+					<button
+						type="submit"
+						className="flex w-full flex-row items-center justify-center gap-1 rounded-md bg-amber-600 px-3 py-2 text-sm font-medium text-white shadow-lg transition-all duration-150 ease-in-out hover:bg-amber-700 hover:shadow-md hover:shadow-black/25 active:scale-95 active:bg-amber-700"
+					>
+						<Plus size={18}></Plus>
+						Add Item
+					</button>
+
+					<button
+						formAction={moveChecks}
+						type="submit"
+						className="flex w-full flex-row items-center justify-center gap-1 rounded-md bg-amber-600 px-3 py-2 text-sm font-medium text-white shadow-lg transition-all duration-150 ease-in-out hover:bg-amber-700 hover:shadow-md hover:shadow-black/25 active:scale-95 active:bg-amber-700"
+					>
+						<ArrowRight size={18}></ArrowRight>
+						Finish Shopping
+					</button>
 				</div>
 			</div>
 		</Form>

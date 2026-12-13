@@ -1,6 +1,6 @@
 import { ArrowLeft, Trash } from 'lucide-react';
 
-export default function AddToList({
+export default function ManageHistory({
 	setActive,
 	removeChecks,
 }: {
@@ -10,8 +10,8 @@ export default function AddToList({
 	return (
 		// Passing in handleSubmit prop to trigger addItem function on form submission
 
-		<div className="mb-3 flex w-full max-w-3xl min-w-0 flex-col self-center px-4">
-			<div className="flex flex-col rounded-3xl px-2 py-4">
+		<div className="sticky bottom-0 mb-3 flex w-full max-w-3xl min-w-0 flex-col self-center px-4">
+			<div className="rounded-xl border border-zinc-300 bg-lime-500 px-2 py-4">
 				<div className="flex w-full flex-row justify-between gap-5">
 					<button
 						type="button"
